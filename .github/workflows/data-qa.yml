@@ -1,0 +1,40 @@
+name: Data QA Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  data-qa:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run ETL Pipeline
+        run: python pipeline/etl.py
+
+      - name: Run SQL Validations
+        run: pytest tests/test_sql_validation.py -v
+
+      - name: Run Great Expectations
+        run: pytest tests/test_great_expectations.py -v
+
+      - name: Upload Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-qa-reports
+          path: reports/

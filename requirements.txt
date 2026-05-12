@@ -1,0 +1,4 @@
+pytest
+pandas
+sqlalchemy
+great-expectations
